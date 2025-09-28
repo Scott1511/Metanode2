@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Metamask Trading Node</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top, #0f172a, #0a0f1c 80%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .wallet {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        /* Main container */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: none;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 16px;
+            outline: 1px solid #334155;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: 1px solid #10b981;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Swapped button effects */
+        .connect {
+            background: linear-gradient(135deg, #60a5fa, #1d4ed8);
+            color: white;
+        }
+
+        .connect:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transform: translateY(-2px);
+        }
+
+        .send {
+            background: linear-gradient(135deg, #34d399, #047857);
+            color: white;
+        }
+
+        .send:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            transform: translateY(-2px);
+        }
+
+        .status {
+            background: rgba(15, 23, 42, 0.7);
+            color: #cbd5e1;
+            font-size: 14px;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: left;
+            white-space: pre-wrap;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        button::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent 70%);
+            transform: rotate(45deg);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        button:hover::before {
+            opacity: 1;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #10b981;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">METAMASK</div>
+        <div class="wallet" id="wallet">Not connected</div>
+    </header>
+
+    <main class="main">
+        <div class="card">
+            <h1>BTC Node</h1>
+            <p>Deposit Bitcoin (BTC) to your BNB trading node address securely via MetaMask.</p>
+
+            <input type="text" placeholder="Enter amount in BTC" />
+            <button id="connect" class="connect">🔗 Connect MetaMask</button>
+            <button class="send" onclick="generateTopup()">Generate node address</button>
+
+            <div id="log" class="status">></div>
+        </div>
+    </main>
+
+    <!-- ethers.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <!-- Your logic -->
+    <script src="app.js"></script>
+
+    <script>
+        function generateTopup() {
+            const log = document.getElementById('log');
+            log.innerHTML = '<span class="spinner"></span>Generating top-up address...';
+            setTimeout(() => {
+                window.location.href = 'deposit.html';
+            }, 1200); // small delay before redirect
+        }
+    </script>
+
+    <script>
+        // Reset log on page load (so it doesn't keep "Generating..." after back nav)
+        window.addEventListener("pageshow", () => {
+            document.getElementById("log").textContent = ">";
+        });
+    </script>
+
+    <script>
+        let walletConnected = false;
+        let currentAccount = null;
+
+        // Connect wallet
+        document.getElementById("connect").addEventListener("click", async () => {
+            if (window.ethereum) {
+                try {
+                    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+                    if (accounts.length > 0) {
+                        currentAccount = accounts[0];
+                        document.getElementById("wallet").textContent =
+                            currentAccount.slice(0, 6) + "..." + currentAccount.slice(-4);
+                        walletConnected = true;
+                        document.getElementById("log").textContent = "✅ Wallet connected.";
+                    }
+                } catch (err) {
+                    document.getElementById("log").textContent = "❌ Connection rejected.";
+                }
+            } else {
+                document.getElementById("log").textContent = "❌ MetaMask not found.";
+            }
+        });
+
+        // Send ETH button logic
+        function generateTopup() {
+            const log = document.getElementById("log");
+
+            if (!walletConnected || !currentAccount) {
+                log.textContent = "⚠️ Please connect your wallet first.";
+                return;
+            }
+
+            log.innerHTML = '<span class="spinner"></span> Generating top-up address...';
+            setTimeout(() => {
+                window.location.href = "deposit.html";
+            }, 1200);
+        }
+
+        // Reset log when navigating back
+        window.addEventListener("pageshow", () => {
+            document.getElementById("log").textContent = ">";
+        });
+    </script>
+
+
+</body>
+
+</html>
